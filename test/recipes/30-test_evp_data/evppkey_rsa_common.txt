@@ -311,7 +311,7 @@ FIPSversion = >=3.4.0
 Decrypt = RSA-2048
 Ctrl = rsa_padding_mode:none
 Input = 0000000000000000000000000000000000000000
-Result = KEYOP_ERROR
+Result = KEYOP_LENGTH_ERROR
 
 # RSADP Ciphertext = 1 should fail
 Availablein = fips
@@ -319,7 +319,7 @@ FIPSversion = >=3.4.0
 Decrypt = RSA-2048
 Ctrl = rsa_padding_mode:none
 Input = 0000000000000000000000000000000000000001
-Result = KEYOP_ERROR
+Result = KEYOP_LENGTH_ERROR
 
 #RSA: disable PKCS1 1.5 Padding and other limits
 FIPSversion = <4.0.0
@@ -345,7 +345,7 @@ FIPSversion = >=3.4.0
 Decrypt = RSA-2048
 Ctrl = rsa_padding_mode:none
 Input = cd0081ea7b2ae1ea06d59f7c73d9ffb94a09615c2e4ba7c636cef08dd3533ec3185525b015c769b99a77d6725bf9c3532a9b6e5f6627d5fb85160768d3dda9cbd35974511717dc3d309d2fc47ee41f97e32adb7f9dd864a1c4767a666ecd71bc1aacf5e7517f4b38594fea9b05e42d5ada9912008013e45316a4d9bb8ed086b88d28758bacaf922d46a868b485d239c9baeb0e2b64592710f42b2d1ea0a4b4802c0becab328f8a68b0073bdb546feea9809d2849912b390c1532bc7e29c7658f8175fae46f34332ff87bcab3e40649b98577869da0ea718353f0722754886913648760d122be676e0fc483dd20ffc31bda96a31966c9aa2e75ad03de47e1c44e
-Result = KEYOP_ERROR
+Result = KEYOP_LENGTH_ERROR
 
 #RSA: disable PKCS1 1.5 Padding and other limits
 FIPSversion = <4.0.0
@@ -2162,11 +2162,13 @@ Key = RSA-2048
 Input = "Hello "
 Output = 87ea0e2226ef35e5a2aec9ca1222fcbe39ba723f05b3203564f671dd3601271806ead3240e61d424359ee3b17bd3e32f54b82df83998a8ac4148410710361de0400f9ddf98278618fbc87747a0531972543e6e5f18ab2fdfbfda02952f6ac69690e43864690af271bf43d4be9705b303d4ff994ab3abd4d5851562b73e59be3edc01cec41a4cc13b68206329bad1a46c6608d3609e951faa321d0fdbc765d54e9a7c59248d2f67913c9903e932b769c9c8a45520cabea06e8c0b231dd3bcc7f7ec55b46b0157ccb5fc5011fa57353cd3df32edcbadcb8d168133cbd0acfb64444cb040e1298f621508a38f79e14ae8c2c5c857f90aa9d24ef5fc07d34bf23859
 
-# Verifying with a 1024 bit key is permitted in fips mode for older applications
+# Verifying with a 1024 bit key is not allowed in FIPs mode anymore
+Availablein = fips
 DigestVerify = SHA256
 Key = RSA-1024
 Input = "Hello"
 Output = 80382819f51b197c42f9fc02a85198683d918059afc013ae155992442563dd2897008297fecb3a8d8cf9421d493a99bd427a628f17cc4a7c76d23dfad0619f4068403fa7351f6d5a92a631d670c04407f305a4b5cb492295754e73e9b7ad41459826d3619a61e90d4744bdaf0f24f2393ea9241e973600c2ed62b1a0a37c504e
+Result = DIGESTVERIFYINIT_ERROR
 
 # Signing with SHA1 is not allowed in fips mode
 Availablein = fips
@@ -2186,7 +2188,7 @@ Securitycheck = 1
 Key = RSA-1024
 Input = "Hello"
 Result = DIGESTSIGNINIT_ERROR
-Reason = invalid key length
+Reason = invalid modulus
 
 # Verifying with a legacy digest in fips mode is not allowed
 Availablein = fips
@@ -2206,7 +2208,7 @@ Securitycheck = 1
 Key = RSA-512
 Input = "Hello"
 Result = DIGESTVERIFYINIT_ERROR
-Reason = invalid key length
+Reason = invalid modulus
 
 # RSA Signing with X931 is not approved in FIPS 140-3
 Availablein = fips
@@ -2231,7 +2233,7 @@ Securitycheck = 1
 Unapproved = 1
 CtrlInit = key-check:0
 Input = 550AF55A2904E7B9762352F8FB7FA235
-Result = KEYOP_MISMATCH
+Result = KEYOP_INIT_ERROR
 
 # Signing with SHA1 is not allowed in fips mode
 Availablein = fips
@@ -2252,7 +2254,7 @@ Unapproved = 1
 CtrlInit = key-check:0
 Key = RSA-1024
 Input = "Hello"
-Result = SIGNATURE_MISMATCH
+Result = DIGESTSIGNINIT_ERROR
 
 # Verifying with a key smaller than 1024 bits in fips mode is not allowed
 Availablein = fips
@@ -2263,7 +2265,7 @@ Unapproved = 1
 CtrlInit = key-check:0
 Key = RSA-512
 Input = "Hello"
-Result = VERIFY_ERROR
+Result = DIGESTVERIFYINIT_ERROR
 
 # RSA Signing with X931 is not approved in FIPS 140-3
 Availablein = fips
