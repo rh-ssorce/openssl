@@ -222,6 +222,11 @@ static int test_provider_status(void)
     if (!TEST_true(OSSL_PROVIDER_self_test(prov)))
         goto err;
 
+/* RH: The following tests can't be executed because we abort whenever the
+ * token enters an error state, perhaps we should verify somehow that we get
+ * a crash, but that would require a different architecture with fork/exec
+ */
+#if 0
     /* Setup a callback that corrupts the self tests and causes status failures */
     self_test_args.count = 0;
     OSSL_SELF_TEST_set_callback(libctx, self_test_on_demand_fail, &self_test_args);
@@ -232,6 +237,7 @@ static int test_provider_status(void)
         goto err;
     if (!TEST_ptr_null(fetch = EVP_MD_fetch(libctx, "SHA256", NULL)))
         goto err;
+#endif
 
     ret = 1;
 err:
