@@ -78,16 +78,28 @@ static int fips_provider_version(OSSL_LIB_CTX *libctx, FIPS_VERSION *vers)
 {
     OSSL_PARAM params[2] = { OSSL_PARAM_END, OSSL_PARAM_END };
     OSSL_PROVIDER *fips_prov;
-    char *vs;
+    char *vs = NULL;
 
     if (!OSSL_PROVIDER_available(libctx, "fips"))
         return 0;
     *params = OSSL_PARAM_construct_utf8_ptr(OSSL_PROV_PARAM_VERSION, &vs, 0);
     if ((fips_prov = OSSL_PROVIDER_load(libctx, "fips")) == NULL)
         return -1;
-    if (!OSSL_PROVIDER_get_params(fips_prov, params)
-        || sscanf(vs, "%d.%d.%d", &vers->major, &vers->minor, &vers->patch) != 3)
+    if (!OSSL_PROVIDER_get_params(fips_prov, params) || vs == NULL)
         goto err;
+    if (strlen(vs) >= 11
+        && strncmp(vs, "1.", 2) == 0
+        && isdigit((unsigned char)vs[2])
+        && vs[3] == '.'
+        && isdigit((unsigned char)vs[4])
+        && strncmp(vs + 5, "-4.0-", 5) == 0
+        && isdigit((unsigned char)vs[10])) {
+        vers->major = 4;
+        vers->minor = 0;
+        vers->patch = 0;
+    } else if (sscanf(vs, "%d.%d.%d", &vers->major, &vers->minor, &vers->patch) != 3) {
+        goto err;
+    }
     if (!OSSL_PROVIDER_unload(fips_prov))
         return -1;
     return 1;
